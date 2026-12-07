@@ -38,6 +38,48 @@ struct ProximityTrackerTests {
         #expect(tracker.add(rssi: -60, at: at(80)) == .near)
     }
 
+    @Test func sleepingIsNotLeaving() {
+        // Seen in 0.1.7-test logs: on waking, the first tick saw minutes without a reading and called the phone away.
+        var tracker = ProximityTracker(range: .room)
+        tracker.add(rssi: -50, at: at(0))
+        for s in stride(from: 1.0, through: 5, by: 1) { #expect(tracker.tick(now: at(s)) == nil) }
+        // The Mac sleeps for 20 minutes: no ticks, no readings. Waking isn't leaving.
+        #expect(tracker.tick(now: at(1205)) == nil)
+        #expect(tracker.state == .near)
+        // Bluetooth is back within the minute and the phone is still there.
+        for s in stride(from: 1206.0, through: 1230, by: 1) { #expect(tracker.tick(now: at(s)) == nil) }
+        tracker.add(rssi: -52, at: at(1231))
+        #expect(tracker.state == .near)
+    }
+
+    @Test func aPhoneThatReallyLeftWhileAsleepIsAwayAMinuteAfterWaking() {
+        var tracker = ProximityTracker(range: .room)
+        tracker.add(rssi: -50, at: at(0))
+        tracker.tick(now: at(1))
+        tracker.tick(now: at(1201))  // wakes; restarts the silence clock
+        var left: ProximityTracker.State?
+        for s in stride(from: 1202.0, through: 1259, by: 1) { left = tracker.tick(now: at(s)) ?? left }
+        #expect(left == nil)
+        #expect(tracker.tick(now: at(1261)) == .away)
+    }
+
+    @Test func noHearingWhileBluetoothIsOffDoesNotCount() {
+        var tracker = ProximityTracker(range: .room)
+        tracker.add(rssi: -50, at: at(0))
+        // Bluetooth off for 5 minutes: the monitor resumes the tracker each second instead of ticking.
+        for s in stride(from: 1.0, through: 300, by: 1) { tracker.resumeAfterGap(at: at(s)) }
+        #expect(tracker.state == .near)
+        #expect(tracker.tick(now: at(301)) == nil)
+        #expect(tracker.tick(now: at(302)) == nil)
+    }
+
+    @Test func aFreshTrackerResumingStaysUnknown() {
+        var tracker = ProximityTracker(range: .room)
+        tracker.resumeAfterGap(at: at(0))
+        #expect(tracker.state == .unknown)
+        #expect(tracker.tick(now: at(100)) == nil)
+    }
+
     @Test func rangesAreOrderedAndResetForgets() {
         #expect(ProximityTracker.Range.near.threshold > ProximityTracker.Range.room.threshold)
         #expect(ProximityTracker.Range.room.threshold > ProximityTracker.Range.far.threshold)

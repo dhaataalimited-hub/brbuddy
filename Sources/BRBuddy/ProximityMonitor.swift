@@ -202,7 +202,12 @@ final class ProximityMonitor: NSObject {
             tickTimer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
                 MainActor.assumeIsolated {
                     guard let self else { return }
-                    if let change = self.tracker.tick(now: Date()) { self.handle(change) }
+                    // With Bluetooth off (or asleep) nothing can be heard, which isn't the same as the device leaving.
+                    if self.bluetoothState != .poweredOn {
+                        self.tracker.resumeAfterGap(at: Date())
+                    } else if let change = self.tracker.tick(now: Date()) {
+                        self.handle(change)
+                    }
                     self.test?.observe(smoothed: self.tracker.smoothed, state: self.tracker.state)
                 }
             }
@@ -230,10 +235,23 @@ final class ProximityMonitor: NSObject {
 }
 
 extension ProximityMonitor: CBCentralManagerDelegate, CBPeripheralDelegate {
+    /// "on", "off", "resetting"... for the log.
+    nonisolated static func describe(_ state: CBManagerState) -> String {
+        switch state {
+        case .poweredOn: "on"
+        case .poweredOff: "off"
+        case .resetting: "resetting"
+        case .unauthorized: "not allowed for BRBuddy"
+        case .unsupported: "not supported on this Mac"
+        case .unknown: "starting up"
+        @unknown default: "in state \(state.rawValue)"
+        }
+    }
+
     nonisolated func centralManagerDidUpdateState(_ central: CBCentralManager) {
         let state = central.state
         MainActor.assumeIsolated {
-            AppLog.info(.walkAway, "Bluetooth state \(state.rawValue)")
+            AppLog.info(.walkAway, "Bluetooth is \(Self.describe(state))")
             bluetoothState = state
             update()
         }

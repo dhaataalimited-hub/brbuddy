@@ -175,6 +175,8 @@ send in a couple of clicks.
 - **Send logs…** in the paw menu and Settings → General: shows what will be sent, then opens an email to
   hello@dhaataa.com with the log attached, or reveals the file to attach to a GitHub issue. Nothing is sent by
   itself. (Built as described, plus Copy and Clear Log.)
+- **First catch (2026-11-28):** two days of 0.1.7-test logs showed walk-away starting BRB on every wake from sleep
+  (lid open and Power Nap), because sleep looked like the phone going silent. Fixed before 0.1.7 shipped.
 
 ## Phase 10: Token usage (planned 2026-11-26)
 How many tokens your agents are using, read **on the Mac** from the agents' own logs (nothing is sent anywhere).

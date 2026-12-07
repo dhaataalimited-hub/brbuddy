@@ -38,7 +38,7 @@ flowchart LR
 - **away:** BRB starting and why (menu, shortcut, idle, walk-away, tour), failed unlocks (Touch ID or password, never
   what was typed), locking for real, the lock not taking, BRB ending.
 - **agents:** a session's activity changing (agent and event only), connecting and disconnecting, listener errors.
-- **walkAway:** Bluetooth state, the device's near/away state, locking the Mac.
+- **walkAway:** Bluetooth on/off, the device's near/away state, locking the Mac.
 - **updates:** update found, up to date, check ended, installing.
 - **keepAwake:** turned on or off; macOS refusing the assertion.
 

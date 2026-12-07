@@ -251,7 +251,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 60px; }
       <span class="status ok">Touch ID verified</span>
       <h3>BRB away screen</h3>
       <div class="chain">menu / shortcut / idle / walk-away → <b>AppState</b> → <b>AwayController</b> → <b>AwayWindow</b> × displays → <b>AwayView</b> → <b>UnlockPanel</b> → <b>PasswordVerifier</b> / Touch ID → <b>ScreenLocker</b></div>
-      <ul><li>Dock, menu bar, app switching, Force Quit, log out and ⌘ shortcuts blocked; focus reclaimed if another app activates.</li><li>Touch ID is embedded in the window; the password is checked off the main thread.</li><li>Power button and fast user switching can't be blocked.</li></ul>
+      <ul><li>Dock, menu bar, app switching, Force Quit, log out and ⌘ shortcuts blocked; focus reclaimed if another app activates.</li><li>Touch ID is embedded in the window; the password is checked off the main thread.</li><li>BRB can sit behind the macOS lock screen (two unlocks). Don't end or skip it because macOS says it's locked: within the password delay it opens without one.</li><li>Power button and fast user switching can't be blocked.</li></ul>
       <div class="files">BRBuddy/AwayController.swift · BRBuddy/AwayWindow.swift · BRBuddy/AwayView.swift · BRBuddy/UnlockPanel.swift · BRBuddyCore/AwayPolicy.swift · BRBuddyCore/ScreenLocker.swift</div>
     </article>
     <article class="card" id="j-agents">
@@ -279,7 +279,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 60px; }
       <span class="status todo">needs real-device tuning</span>
       <h3>Walk-away lock</h3>
       <div class="chain"><b>SettingsView</b> → <b>ProximityMonitor</b> → <b>ProximityTracker</b> → <b>AppState</b> → BRB or <b>ScreenLocker</b></div>
-      <ul><li>Thresholds −62 / −74 / −86 dBm; away after 10 s weak or 60 s silent; back at threshold + 6 dB.</li><li>Bluetooth touched only when on or while picking (no surprise prompt).</li></ul>
+      <ul><li>Thresholds −62 / −74 / −86 dBm; away after 10 s weak or 60 s silent (sleep and Bluetooth off don't count as silence); back at threshold + 6 dB.</li><li>Bluetooth touched only when on or while picking (no surprise prompt).</li></ul>
       <div class="files">BRBuddy/ProximityMonitor.swift · BRBuddyCore/ProximityTracker.swift · BRBuddyCore/AppleDeviceInfo.swift · BRBuddy/PairedDevices.swift · BRBuddy/SettingsView.swift</div>
     </article>
     <article class="card" id="j-battery">
@@ -374,5 +374,5 @@ html { scroll-behavior: smooth; scroll-padding-top: 60px; }
   </dl>
 </section>
 
-<footer>Generated 2026-11-27 from docs/architecture after adding Send Logs (branch send-logs). The markdown is the source; regenerate this page after changes.</footer>
+<footer>Generated 2026-12-03 from docs/architecture after the walk-away sleep fix (branch send-logs). The markdown is the source; regenerate this page after changes.</footer>
 </div>

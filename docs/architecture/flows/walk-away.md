@@ -38,6 +38,11 @@ sequenceDiagram
 - `ProximityTracker`: median of the last 8 s of readings; thresholds -62 (near), -74 (room), -86 (far) dBm; away
   after 10 s below threshold or 60 s with no reading; back only at threshold + 6 dB. Never "away" for a device not
   heard since monitoring started. Readings of 127 or ≥ 0 are ignored.
+- Sleep and Bluetooth off aren't silence. If ticks stop for more than 5 s (the Mac slept) the tracker drops old
+  readings and restarts its 60 s silence clock, keeping the last state; `ProximityMonitor` does the same every
+  second while Bluetooth isn't on. Before 0.1.7 the first tick after waking saw minutes without a reading and started
+  BRB on every lid-open and Power Nap wake (found in the 0.1.7-test logs, 2026-11-28). A phone that really left
+  while the Mac slept counts as away 60 s after waking.
 - On disconnect it reconnects (and scans) automatically; a connected device is read even when it stops advertising.
 - Away fires once per departure; coming back does nothing (unlocking BRB still needs Touch ID or the password).
 - "Lock the Mac" does nothing if BRB is already up.

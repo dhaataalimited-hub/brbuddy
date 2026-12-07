@@ -60,8 +60,7 @@ struct SendLogsView: View {
 
     /// Writes the report next to the log, as a .txt file to attach.
     private func save() -> URL? {
-        let stamp = Date().formatted(.iso8601.year().month().day().time(includingFractionalSeconds: false)
-            .timeSeparator(.omitted).dateTimeSeparator(.space))
+        let stamp = DiagnosticReport.fileStamp(for: Date())
         let url = DiagnosticLog.shared.folder.appending(path: "BRBuddy report \(stamp).txt")
         do {
             try FileManager.default.createDirectory(at: DiagnosticLog.shared.folder, withIntermediateDirectories: true)

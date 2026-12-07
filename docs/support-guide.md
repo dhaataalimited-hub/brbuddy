@@ -157,6 +157,14 @@ Settings → Walk-away → Test…. Hold the phone next to the Mac (the signal n
 the panel says Away, then come back. Each step gets a tick; BRB won't start during the test. If the number doesn't
 change when you move the phone, choose the device again.
 
+**I had to unlock twice: macOS first, then BRB.**
+This can happen when BRB starts while the Mac is asleep, or when the lid closes with BRB up. Both locks are real, so
+your Mac is safe; unlock each one.
+
+**BRB appeared as soon as I opened the lid, with my phone right there.**
+Fixed in 0.1.7: older versions mistook the Mac's sleep for the phone leaving. Update from the paw → Check for
+Updates. After waking, walk-away now waits for the phone for up to a minute before deciding it has gone.
+
 **The walk-away lock triggers too early, too late, or not at all.**
 Bluetooth signal varies a lot with walls, pockets and bodies. Try "Away means": Near, Room or Far, and test a few
 times. Keep Bluetooth on on your phone or watch. If the status says BRBuddy isn't allowed to use Bluetooth, allow it

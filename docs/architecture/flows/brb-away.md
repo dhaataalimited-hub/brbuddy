@@ -58,6 +58,10 @@ companion shrinks and `TerminalMirrorView` sits below the text (see `flows/termi
   unlocking macOS; keep-awake drops back to its normal mode. If the lock never appears, BRB stays up (fail closed),
   says "Couldn't lock the Mac, so BRB is staying up", still accepts Touch ID or the password, and tries escalating
   again a minute later.
+- BRB can start or stay up behind the macOS lock screen, so the user may unlock twice. Don't "fix" that by ending or
+  skipping BRB when `ScreenLocker` says macOS is locked: macOS says so as soon as the lid closes, but within the
+  user's "require password after" delay it opens with no password, which would leave the Mac open (tried and removed
+  2026-12-03).
 - Can't be blocked: holding the power button, fast user switching. Stated in Settings.
 
 ## Gotchas

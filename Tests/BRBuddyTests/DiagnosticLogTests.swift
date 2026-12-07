@@ -69,4 +69,9 @@ struct DiagnosticLogTests {
         #expect(report.hasSuffix("---- Log (oldest first) ----\nline one\n"))
         #expect(DiagnosticReport.make(header: [], log: "").contains("(The log is empty.)"))
     }
+
+    @Test func savedReportsAreNamedInLocalTime() {
+        let sydney = TimeZone(identifier: "Australia/Sydney")!
+        #expect(DiagnosticReport.fileStamp(for: Date(timeIntervalSince1970: 0), timeZone: sydney) == "1970-01-01 100000")
+    }
 }

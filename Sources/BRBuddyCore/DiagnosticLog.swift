@@ -114,6 +114,15 @@ public struct LogRedaction: Sendable {
 
 /// The text a user sends with **Send Logs…**: a short header about the Mac and BRBuddy, then the log.
 public enum DiagnosticReport {
+    /// "2026-11-27 010307" in local time, like the log's lines, for a saved report's file name.
+    public static func fileStamp(for date: Date, timeZone: TimeZone = .current) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = timeZone
+        formatter.dateFormat = "yyyy-MM-dd HHmmss"
+        return formatter.string(from: date)
+    }
+
     /// The log's lines are in local time, so "Created" is too, with its offset from UTC.
     public static func make(header: [(String, String)], log: String, now: Date = Date(),
                             timeZone: TimeZone = .current, redaction: LogRedaction = LogRedaction()) -> String {
