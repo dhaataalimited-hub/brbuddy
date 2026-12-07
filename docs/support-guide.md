@@ -34,6 +34,7 @@ back in. BRBuddy isn't made by or affiliated with any of those AI companies.
 | Walk-away lock | Settings → Walk-away | Pair your iPhone with the Mac, then pick it; when it moves away, BRBuddy starts BRB or locks the Mac |
 | Open at login | Settings → General | |
 | Updates | Menu → Check for Updates… | Downloaded releases check once a day and offer new versions; builds made from source don't update themselves |
+| Send logs | Menu → Send Logs…, or Settings → General → Send Logs… | Shows the whole report first, then emails it to hello@dhaataa.com (attached), saves it for a GitHub issue, or copies it. Nothing is sent by itself |
 | Which version am I on? | Bottom of the paw menu, or Settings → General → Version | "Development build" means a copy built from source, which has no Check for Updates |
 
 Requires macOS 14 or later.
@@ -45,6 +46,10 @@ licence.
 ## Privacy
 - BRBuddy collects nothing and has no server. Everything stays on your Mac.
 - Your password is only checked by macOS; BRBuddy never stores or logs it.
+- **Logs** stay on your Mac (`~/Library/Application Support/BRBuddy/Logs`, a few MB at most) until you choose to
+  send them with Send Logs…, which shows everything first. They record what BRBuddy did (BRB starting, the tour,
+  agent status changes, updates, errors) and your Mac model and macOS version, never passwords, what you type,
+  terminal text, notes or project names.
 - **Agent setup** adds one small entry to that agent's own settings file and saves a backup copy next to it first.
   The entry only tells BRBuddy what the agent is doing (for example "running swift test"). It can't change or block
   anything the agent does, and it never sends your prompts.
@@ -55,6 +60,10 @@ licence.
   - **Bluetooth**: for the walk-away lock, to sense how far your phone or watch is.
 
 ## Troubleshooting
+
+**Something isn't working and I want to report it.**
+Click the paw → Send Logs…, then Email to BRBuddy… and add a line about what happened. If you use GitHub, Save for
+GitHub… and attach the file to an issue instead.
 
 **I installed BRBuddy but can't tell it's running.**
 It has no window or Dock icon: look for the paw in the menu bar, near the clock. On a MacBook with a notch, a full
@@ -147,6 +156,14 @@ Name), then choose it again.
 Settings → Walk-away → Test…. Hold the phone next to the Mac (the signal number jumps up), walk away with it until
 the panel says Away, then come back. Each step gets a tick; BRB won't start during the test. If the number doesn't
 change when you move the phone, choose the device again.
+
+**I had to unlock twice: macOS first, then BRB.**
+This can happen when BRB starts while the Mac is asleep, or when the lid closes with BRB up. Both locks are real, so
+your Mac is safe; unlock each one.
+
+**BRB appeared as soon as I opened the lid, with my phone right there.**
+Fixed in 0.1.7: older versions mistook the Mac's sleep for the phone leaving. Update from the paw → Check for
+Updates. After waking, walk-away now waits for the phone for up to a minute before deciding it has gone.
 
 **The walk-away lock triggers too early, too late, or not at all.**
 Bluetooth signal varies a lot with walls, pockets and bodies. Try "Away means": Near, Room or Far, and test a few

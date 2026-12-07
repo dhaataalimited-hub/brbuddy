@@ -5,7 +5,8 @@ import Foundation
 ///
 /// Signal strength jumps around (bodies, pockets, walls), so it uses the median of the last few seconds and only
 /// calls the device "away" after it has stayed weak for a while, or vanished. Coming back needs a clearly stronger
-/// signal than leaving (hysteresis), so standing at the edge doesn't flicker. Design informed by BLEUnlock
+/// signal than leaving (hysteresis), so standing at the edge doesn't flicker. Time the Mac spends asleep (or with
+/// Bluetooth off) doesn't count as silence: no readings arrive then, but that says nothing about where the phone is. Design informed by BLEUnlock
 /// (unlicensed, studied only; no code copied).
 public struct ProximityTracker: Sendable {
     public enum Range: String, CaseIterable, Sendable, Identifiable {
@@ -52,6 +53,8 @@ public struct ProximityTracker: Sendable {
     public var hysteresis: Double = 6
     /// Readings older than this are dropped from the median.
     public var window: TimeInterval = 8
+    /// A longer gap between ticks than this means nothing was running (the Mac slept), so watching starts over.
+    public var maxTickGap: TimeInterval = 5
 
     public private(set) var state: State = .unknown
     public private(set) var samples: [(time: Date, rssi: Double)] = []
@@ -84,8 +87,22 @@ public struct ProximityTracker: Sendable {
     /// Checks for a device that's gone quiet. Call every second or so. Returns the new state if it changed.
     @discardableResult
     public mutating func tick(now: Date) -> State? {
+        defer { lastTick = now }
+        if let lastTick, now.timeIntervalSince(lastTick) > maxTickGap {
+            resumeAfterGap(at: now)
+            return nil
+        }
         samples.removeAll { now.timeIntervalSince($0.time) > window }
         return evaluate(now: now)
+    }
+
+    /// Starts watching again after a stretch with no way to hear the device (the Mac asleep, Bluetooth off): drops
+    /// old readings and restarts the silence clock, keeping the last state. If the device is really gone it counts as
+    /// away once it has stayed quiet for `silentFor` from now.
+    public mutating func resumeAfterGap(at now: Date) {
+        samples = []
+        weakSince = nil
+        if lastHeard != nil { lastHeard = now }
     }
 
     /// Forgets everything (new device picked, or monitoring restarted).
@@ -94,9 +111,11 @@ public struct ProximityTracker: Sendable {
         samples = []
         weakSince = nil
         lastHeard = nil
+        lastTick = nil
     }
 
     private var lastHeard: Date?
+    private var lastTick: Date?
 
     private mutating func evaluate(now: Date) -> State? {
         let old = state
